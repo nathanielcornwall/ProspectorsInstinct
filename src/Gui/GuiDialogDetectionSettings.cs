@@ -161,7 +161,7 @@ ElementBounds disableAllButtonBounds =
                 () => ApplySearch(string.Empty), ElementBounds.Fixed(450, 82, 95, 32))
             .AddStaticText(Lang.Get("prospectorsinstinct:category-color-legend"),
                 CairoFont.WhiteSmallishText(), ElementBounds.Fixed(20, 391, 535, 27))
-            .BeginChildElements()
+            .BeginChildElements(dialogBounds)
                 .AddInset(
                     insetBounds,
                     3)
