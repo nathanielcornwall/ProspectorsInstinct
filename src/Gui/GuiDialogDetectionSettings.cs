@@ -5,6 +5,7 @@ using System.Linq;
 using ProspectorsInstinct.Config;
 using Vintagestory.API.Client;
 using ProspectorsInstinct.Metadata;
+using ProspectorsInstinct.Rendering;
 
 namespace ProspectorsInstinct.Gui;
 
@@ -21,6 +22,8 @@ public sealed class GuiDialogDetectionSettings : GuiDialog
     displayedOres;
 
     private ElementBounds? scrollContainerBounds;
+    private string searchText = string.Empty;
+    private string appliedSearch = string.Empty;
 
     private readonly Dictionary<string, GuiElementSwitch>
     oreSwitches = new();
@@ -65,21 +68,21 @@ public sealed class GuiDialogDetectionSettings : GuiDialog
                     0,
                     0,
                     580,
-                    460)
+                    490)
                 .WithFixedPadding(
                     GuiStyle.ElementToDialogPadding);
 
         ElementBounds descriptionBounds =
             ElementBounds.Fixed(
                 20,
-                65,
+                48,
                 500,
                 30);
 
         ElementBounds insetBounds =
             ElementBounds.Fixed(
                 20,
-                105,
+                126,
                 500,
                 VisibleListHeight);
 
@@ -90,14 +93,16 @@ public sealed class GuiDialogDetectionSettings : GuiDialog
                 GuiStyle.HalfPadding,
                 GuiStyle.HalfPadding);
 
+        var visibleOres = displayedOres.Where(MatchesSearch).ToList();
+        oreSwitches.Clear();
         int categoryCount =
-    displayedOres
+    visibleOres
         .Select(ore => ore.Category)
         .Distinct()
         .Count();
 
 double totalListHeight =
-    displayedOres.Count * RowHeight
+    visibleOres.Count * RowHeight
     + categoryCount * CategoryHeaderHeight;
 
         scrollContainerBounds =
@@ -105,34 +110,34 @@ double totalListHeight =
                 0,
                 0,
                 450,
-                totalListHeight)
+                Math.Max(VisibleListHeight, totalListHeight))
             .WithParent(clipBounds);
 
         ElementBounds scrollbarBounds =
             ElementBounds.Fixed(
                 525,
-                105,
+                126,
                 20,
                 VisibleListHeight);
 
                 ElementBounds enableAllButtonBounds =
     ElementBounds.Fixed(
         20,
-        385,
+        424,
         110,
         35);
 
 ElementBounds disableAllButtonBounds =
     ElementBounds.Fixed(
         140,
-        385,
+        424,
         110,
         35);
 
         ElementBounds closeButtonBounds =
             ElementBounds.Fixed(
                 460,
-                385,
+                424,
                 90,
                 35);
 
@@ -145,9 +150,17 @@ ElementBounds disableAllButtonBounds =
                 Lang.Get("prospectorsinstinct:detection-title"),
                 OnCloseClicked)
             .AddStaticText(
-                Lang.Get("prospectorsinstinct:resources-title"),
+                Lang.Get("prospectorsinstinct:search-bulk-scope"),
                 CairoFont.WhiteSmallishText(),
                 descriptionBounds)
+            .AddTextInput(ElementBounds.Fixed(20, 82, 315, 32), value => searchText = value,
+                CairoFont.WhiteSmallishText(), "resource-search")
+            .AddSmallButton(Lang.Get("prospectorsinstinct:search-resources"),
+                () => ApplySearch(searchText), ElementBounds.Fixed(345, 82, 95, 32))
+            .AddSmallButton(Lang.Get("prospectorsinstinct:clear-search"),
+                () => ApplySearch(string.Empty), ElementBounds.Fixed(450, 82, 95, 32))
+            .AddStaticText(Lang.Get("prospectorsinstinct:category-color-legend"),
+                CairoFont.WhiteSmallishText(), ElementBounds.Fixed(20, 391, 535, 27))
             .BeginChildElements()
                 .AddInset(
                     insetBounds,
@@ -176,18 +189,19 @@ ElementBounds disableAllButtonBounds =
     closeButtonBounds)
             .EndChildElements();
 
-        PopulateScrollContainer();
+        PopulateScrollContainer(visibleOres);
 
         SingleComposer.Compose();
+        SingleComposer.GetTextInput("resource-search").SetValue(searchText, false);
 
         SingleComposer
             .GetScrollbar("oreScrollbar")
             .SetHeights(
                 (float)VisibleListHeight,
-                (float)totalListHeight);
+                (float)Math.Max(VisibleListHeight, totalListHeight));
     }
 
-    private void PopulateScrollContainer()
+    private void PopulateScrollContainer(IReadOnlyList<OreMetadata> visibleOres)
 {
     GuiElementContainer container =
         SingleComposer.GetContainer(
@@ -197,7 +211,14 @@ ElementBounds disableAllButtonBounds =
 
     OreCategory? currentCategory = null;
 
-    foreach (OreMetadata ore in displayedOres)
+    if (visibleOres.Count == 0)
+    {
+        container.Add(new GuiElementStaticText(capi, Lang.Get("prospectorsinstinct:no-resources-found"),
+            EnumTextOrientation.Left, ElementBounds.Fixed(10, 5, 420, 30).WithParent(scrollContainerBounds),
+            CairoFont.WhiteSmallishText()));
+    }
+
+    foreach (OreMetadata ore in visibleOres)
     {
         if (currentCategory != ore.Category)
         {
@@ -205,9 +226,9 @@ ElementBounds disableAllButtonBounds =
 
             ElementBounds headerBounds =
                 ElementBounds.Fixed(
-                        0,
+                        24,
                         currentY + 4,
-                        230,
+                        206,
                         25)
                     .WithParent(
                         scrollContainerBounds);
@@ -221,6 +242,10 @@ ElementBounds disableAllButtonBounds =
                     headerBounds,
                     CairoFont.WhiteSmallishText());
 
+            var (red, green, blue) = ParticleGuide.GetCategoryRgb(ore.Category);
+            container.Add(new GuiElementStaticText(capi, "●", EnumTextOrientation.Left,
+                ElementBounds.Fixed(0, currentY + 4, 22, 25).WithParent(scrollContainerBounds),
+                CairoFont.WhiteSmallishText().WithColor([red / 255d, green / 255d, blue / 255d, 1d])));
             container.Add(header);
 
             OreCategory category = ore.Category;
@@ -265,9 +290,7 @@ ElementBounds disableAllButtonBounds =
         GuiElementStaticText label =
             new(
                 capi,
-                Lang.HasTranslation("prospectorsinstinct:resource-" + ore.RuntimeName)
-                    ? Lang.Get("prospectorsinstinct:resource-" + ore.RuntimeName)
-                    : oreName,
+                GetResourceDisplayName(ore),
                 EnumTextOrientation.Left,
                 labelBounds,
                 CairoFont.WhiteSmallishText());
@@ -291,6 +314,38 @@ container.Add(oreSwitch);
         currentY += RowHeight;
     }
 }
+
+    private bool ApplySearch(string query)
+    {
+        searchText = query;
+        string normalized = query.Trim();
+        if (normalized == appliedSearch)
+        {
+            SingleComposer.GetTextInput("resource-search").SetValue(searchText, false);
+            return true;
+        }
+
+        capi.Event.EnqueueMainThreadTask(() =>
+        {
+            if (!IsOpened()) return;
+
+            appliedSearch = normalized;
+            SingleComposer.Dispose();
+            ComposeDialog();
+        }, "prospectorsinstinct-resource-search");
+        return true;
+    }
+
+    private bool MatchesSearch(OreMetadata ore) =>
+        appliedSearch.Length == 0
+        || ore.DisplayName.Contains(appliedSearch, StringComparison.OrdinalIgnoreCase)
+        || GetResourceDisplayName(ore).Contains(appliedSearch, StringComparison.CurrentCultureIgnoreCase);
+
+    private static string GetResourceDisplayName(OreMetadata ore)
+    {
+        string key = "prospectorsinstinct:resource-" + ore.RuntimeName;
+        return Lang.HasTranslation(key) ? Lang.Get(key) : ore.DisplayName;
+    }
 
 private static string GetCategoryDisplayName(
     OreCategory category)
@@ -369,7 +424,10 @@ private bool SetCategory(OreCategory category, bool enabled)
     foreach (var ore in displayedOres.Where(ore => ore.Category == category))
     {
         workingConfig.DetectOres[ore.DisplayName] = enabled;
-        oreSwitches[ore.DisplayName].On = enabled;
+        if (oreSwitches.TryGetValue(ore.DisplayName, out var oreSwitch))
+        {
+            oreSwitch.On = enabled;
+        }
     }
     return true;
 }

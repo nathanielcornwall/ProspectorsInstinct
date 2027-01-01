@@ -79,6 +79,7 @@ public class ProspectorsInstinctConfig
     }
 
     public bool ResourceCategoryColors { get; set; }
+    public bool FeedbackPulse { get; set; } = true;
 
     public int ScanRadius { get; set; } = 8;
     public int ScanIntervalMs { get; set; } = 500;
@@ -105,6 +106,7 @@ public class ProspectorsInstinctConfig
             HighVisibilityParticles = HighVisibilityParticles,
             Preset = Preset,
             ResourceCategoryColors = ResourceCategoryColors,
+            FeedbackPulse = FeedbackPulse,
             ScanRadius = ScanRadius,
             ScanIntervalMs = ScanIntervalMs,
             ParticleDensity = ParticleDensity,
@@ -122,6 +124,7 @@ public class ProspectorsInstinctConfig
         HighVisibilityParticles = source.HighVisibilityParticles;
         Preset = source.Preset;
         ResourceCategoryColors = source.ResourceCategoryColors;
+        FeedbackPulse = source.FeedbackPulse;
         ScanRadius = source.ScanRadius;
         ScanIntervalMs = source.ScanIntervalMs;
         ParticleDensity = source.ParticleDensity;

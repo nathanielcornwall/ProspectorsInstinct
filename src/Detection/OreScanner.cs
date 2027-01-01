@@ -143,7 +143,7 @@ public class OreScanner : IDisposable
             return;
         }
 
-        bool pulse = !guidanceActive;
+        bool pulse = !guidanceActive && ProspectorsInstinctModSystem.Config.FeedbackPulse;
         guidanceActive = true;
 
         if (ProspectorsInstinctModSystem.Config.DebugMode &&

@@ -171,19 +171,21 @@ public class ParticleGuide
                 string.Equals(ore.DisplayName, oreName, StringComparison.OrdinalIgnoreCase))?.Category;
         }
 
-        var (red, green, blue) = category switch
-        {
-            OreCategory.Metal => (240, 167, 116),
-            OreCategory.PreciousMetal => (255, 208, 130),
-            OreCategory.Industrial => (160, 206, 230),
-            OreCategory.Chemical => (177, 222, 137),
-            OreCategory.Fuel => (215, 174, 165),
-            OreCategory.Gemstone => (214, 165, 238),
-            _ => (255, 230, 120)
-        };
-
+        var (red, green, blue) = GetCategoryRgb(category);
         return ColorUtil.ToRgba(alpha, red, green, blue);
     }
+
+    internal static (int Red, int Green, int Blue) GetCategoryRgb(OreCategory? category) =>
+        category switch
+        {
+            OreCategory.Metal => (237, 241, 247),
+            OreCategory.PreciousMetal => (255, 154, 74),
+            OreCategory.Industrial => (90, 195, 255),
+            OreCategory.Chemical => (146, 239, 104),
+            OreCategory.Fuel => (244, 104, 144),
+            OreCategory.Gemstone => (179, 136, 255),
+            _ => (255, 230, 120)
+        };
 
     private static float CalculateProximity(
         double distance)

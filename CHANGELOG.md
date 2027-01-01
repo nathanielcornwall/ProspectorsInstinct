@@ -2,6 +2,15 @@
 
 All notable changes to Prospector's Instinct will be documented in this file.
 
+## v1.0.0 — Detection Settings & Accessibility
+
+- Search Detection Settings by resource name. Bulk buttons still apply to all listed resources or the full category, including resources hidden by the search.
+- Distinguish resource categories with an updated optional particle palette and matching swatches beside category names. Gold remains the default and fallback.
+- Toggle the feedback pulse independently of particle presets and continuous guidance.
+- Use a shorter main settings dialog with the Save and Cancel controls closer to the settings.
+
+---
+
 ## v0.9.5 — Enhanced Prospecting & Performance
 
 ### Added

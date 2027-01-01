@@ -54,6 +54,7 @@ public sealed class GuiDialogProspectorsInstinct : GuiDialog
     private void RefreshControls()
     {
         SingleComposer.GetDropDown("particlePreset").SetSelectedIndex((int)workingConfig.Preset);
+        SingleComposer.GetSwitch("feedbackPulseSwitch").On = workingConfig.FeedbackPulse;
         SingleComposer
             .GetSwitch("enableModSwitch")
             .On = workingConfig.Enabled;
@@ -146,7 +147,7 @@ public sealed class GuiDialogProspectorsInstinct : GuiDialog
                 0,
                 0,
                 560,
-                735)
+                650)
                 .WithFixedPadding(
                     GuiStyle.ElementToDialogPadding);
 
@@ -160,14 +161,14 @@ public sealed class GuiDialogProspectorsInstinct : GuiDialog
         ElementBounds enableLabelBounds =
             ElementBounds.Fixed(
                 20,
-                105,
+                92,
                 420,
                 30);
 
         ElementBounds enableSwitchBounds =
             ElementBounds.Fixed(
                 470,
-                100,
+                87,
                 40,
                 30);
 
@@ -176,14 +177,14 @@ public sealed class GuiDialogProspectorsInstinct : GuiDialog
         ElementBounds radiusLabelBounds =
             ElementBounds.Fixed(
                 20,
-                150,
+                132,
                 500,
                 25);
 
         ElementBounds radiusSliderBounds =
             ElementBounds.Fixed(
                 20,
-                180,
+                156,
                 500,
                 35);
 
@@ -192,14 +193,14 @@ public sealed class GuiDialogProspectorsInstinct : GuiDialog
         ElementBounds densityLabelBounds =
             ElementBounds.Fixed(
                 20,
-                255,
+                226,
                 500,
                 25);
 
         ElementBounds densitySliderBounds =
             ElementBounds.Fixed(
                 20,
-                280,
+                250,
                 500,
                 35);
 
@@ -208,14 +209,14 @@ public sealed class GuiDialogProspectorsInstinct : GuiDialog
         ElementBounds sizeLabelBounds =
             ElementBounds.Fixed(
                 20,
-                328,
+                292,
                 500,
                 25);
 
         ElementBounds sizeSliderBounds =
             ElementBounds.Fixed(
                 20,
-                350,
+                316,
                 500,
                 35);
 
@@ -224,14 +225,14 @@ public sealed class GuiDialogProspectorsInstinct : GuiDialog
         ElementBounds highVisibilityLabelBounds =
             ElementBounds.Fixed(
                 20,
-                410,
+                362,
                 420,
                 30);
 
         ElementBounds highVisibilitySwitchBounds =
             ElementBounds.Fixed(
                 470,
-                405,
+                357,
                 40,
                 30);
 
@@ -240,14 +241,14 @@ public sealed class GuiDialogProspectorsInstinct : GuiDialog
         ElementBounds pickLabelBounds =
             ElementBounds.Fixed(
                 20,
-                465,
+                404,
                 420,
                 30);
 
         ElementBounds pickSwitchBounds =
             ElementBounds.Fixed(
                 470,
-                460,
+                399,
                 40,
                 30);
 
@@ -256,14 +257,14 @@ public sealed class GuiDialogProspectorsInstinct : GuiDialog
         ElementBounds debugLabelBounds =
             ElementBounds.Fixed(
                 20,
-                520,
+                446,
                 420,
                 30);
 
         ElementBounds debugSwitchBounds =
             ElementBounds.Fixed(
                 470,
-                515,
+                441,
                 40,
                 30);
 
@@ -272,25 +273,25 @@ public sealed class GuiDialogProspectorsInstinct : GuiDialog
         ElementBounds detectionButtonBounds =
             ElementBounds.Fixed(
                 20,
-                585,
+                560,
                 500,
                 40);
 
         // ---------- Buttons ----------
 
-        ElementBounds resetButtonBounds = ElementBounds.Fixed(20, 680, 230, 35);
+        ElementBounds resetButtonBounds = ElementBounds.Fixed(20, 612, 230, 35);
 
         ElementBounds saveButtonBounds =
             ElementBounds.Fixed(
                 330,
-                680,
+                612,
                 90,
                 35);
 
         ElementBounds cancelButtonBounds =
             ElementBounds.Fixed(
                 430,
-                680,
+                612,
                 90,
                 35);
 
@@ -325,11 +326,11 @@ public sealed class GuiDialogProspectorsInstinct : GuiDialog
                 radiusSliderBounds,
                 "scanRadiusSlider")
             .AddStaticText(Lang.Get("prospectorsinstinct:particle-preset"),
-                CairoFont.WhiteSmallishText(), ElementBounds.Fixed(20, 217, 200, 26))
+                CairoFont.WhiteSmallishText(), ElementBounds.Fixed(20, 194, 200, 26))
             .AddDropDown(PresetCodes, PresetCodes.Select(code =>
                     Lang.Get("prospectorsinstinct:preset-" + code.ToLowerInvariant())).ToArray(),
                 (int)workingConfig.Preset, OnPresetChanged,
-                ElementBounds.Fixed(230, 216, 290, 28), "particlePreset")
+                ElementBounds.Fixed(230, 192, 290, 28), "particlePreset")
             .AddDynamicText(
                 Lang.Get("prospectorsinstinct:particle-density", workingConfig.ParticleDensity),
                 CairoFont.WhiteSmallishText(),
@@ -385,9 +386,13 @@ public sealed class GuiDialogProspectorsInstinct : GuiDialog
                 detectionButtonBounds)
             .AddStaticText(
                 Lang.Get("prospectorsinstinct:category-colors"),
-                CairoFont.WhiteSmallishText(), ElementBounds.Fixed(20, 638, 420, 30))
+                CairoFont.WhiteSmallishText(), ElementBounds.Fixed(20, 488, 420, 30))
             .AddSwitch(value => workingConfig.ResourceCategoryColors = value,
-                ElementBounds.Fixed(470, 633, 40, 30), "categoryColorsSwitch")
+                ElementBounds.Fixed(470, 483, 40, 30), "categoryColorsSwitch")
+            .AddStaticText(Lang.Get("prospectorsinstinct:feedback-pulse"),
+                CairoFont.WhiteSmallishText(), ElementBounds.Fixed(20, 524, 420, 30))
+            .AddSwitch(value => workingConfig.FeedbackPulse = value,
+                ElementBounds.Fixed(470, 519, 40, 30), "feedbackPulseSwitch")
             .AddSmallButton(
                 Lang.Get("prospectorsinstinct:reset-defaults"),
                 OnResetDefaultsClicked,

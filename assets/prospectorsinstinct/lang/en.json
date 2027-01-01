@@ -1,4 +1,10 @@
 {
+  "feedback-pulse": "Prospecting feedback pulse",
+  "search-resources": "Search",
+  "clear-search": "Clear",
+  "search-bulk-scope": "Bulk buttons apply to the full list or category.",
+  "no-resources-found": "No matching resources.",
+  "category-color-legend": "Category colors are optional. Gold is the default and fallback.",
   "particle-preset": "Particle preset",
   "preset-custom": "Custom",
   "preset-subtle": "Subtle",
